@@ -1,0 +1,18 @@
+---
+# Lab 5 opdracht 2: playbook dat door de pipeline wordt gedraaid
+- name: Nginx op de webservers
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Installeer nginx webserver
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Start en enable nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true

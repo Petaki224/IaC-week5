@@ -1,0 +1,37 @@
+# Lab 5 opdracht 2: CI/CD voor het Ansible playbook, draait bij push
+name: Ansible pipeline
+
+on:
+  push:
+    paths:
+      - "ansible/**"
+      - ".github/workflows/ansible.yml"
+
+defaults:
+  run:
+    working-directory: ansible
+
+jobs:
+  check:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: ansible-playbook opdracht2.yaml --syntax-check
+
+  deploy:
+    needs: check
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run playbook
+        run: ansible-playbook opdracht2.yaml
+
+  test:
+    needs: deploy
+    runs-on: self-hosted
+    steps:
+      - name: Test of nginx antwoordt
+        run: |
+          curl -sf http://192.168.1.62 > /dev/null
+          curl -sf http://192.168.1.63 > /dev/null

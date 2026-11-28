@@ -1,0 +1,22 @@
+# Lab 5 opdracht 3: alleen handmatig te starten, verwijdert de infrastructuur
+name: Terraform destroy
+
+on:
+  workflow_dispatch:
+
+env:
+  TF_VAR_pm_api_token: ${{ secrets.PM_API_TOKEN }}
+
+defaults:
+  run:
+    working-directory: terraform
+
+jobs:
+  destroy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Init
+        run: terraform init
+      - name: Destroy
+        run: terraform destroy -auto-approve

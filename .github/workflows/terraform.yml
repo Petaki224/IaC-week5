@@ -1,0 +1,43 @@
+# Lab 5 opdracht 3: CI/CD voor Terraform, draait alleen bij wijzigingen in terraform/
+name: Terraform pipeline
+
+on:
+  push:
+    paths:
+      - "terraform/**"
+
+env:
+  TF_VAR_pm_api_token: ${{ secrets.PM_API_TOKEN }}
+
+defaults:
+  run:
+    working-directory: terraform
+
+jobs:
+  check:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+      - name: Format check
+        run: terraform fmt -check -recursive
+      - name: Init
+        run: terraform init -backend=false
+      - name: Validate
+        run: terraform validate
+      - name: Best practices (tflint)
+        run: |
+          tflint --init
+          tflint
+
+  deploy:
+    needs: check
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Init
+        run: |
+          mkdir -p /home/evius/terraform-state
+          terraform init
+      - name: Apply
+        run: terraform apply -auto-approve

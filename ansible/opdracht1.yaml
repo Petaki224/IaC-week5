@@ -1,0 +1,14 @@
+---
+# Lab 5 opdracht 1: apache2 installeren zonder de apt-module, en een taak die fout gaat
+- name: Apache2 zonder apt-module
+  hosts: db
+  become: true
+
+  tasks:
+    - name: Installeer apache2 met apt-get (geeft Changed als het gelukt is)
+      ansible.builtin.shell: apt-get update && apt-get install -y apache2
+      args:
+        creates: /usr/sbin/apache2
+
+    - name: Deze taak gaat fout
+      ansible.builtin.command: cat /bestaat/niet
